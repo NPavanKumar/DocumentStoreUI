@@ -1,0 +1,107 @@
+<div class="grid-surface">
+  <div class="grid-scroll">
+    <table class="data-grid" role="grid">
+      <thead>
+        <tr>
+          @for (column of columns(); track column.key) {
+            <th
+              scope="col"
+              [style.width]="column.width ?? null"
+              [class.align-center]="column.align === 'center'"
+              [class.align-right]="column.align === 'right'"
+              [attr.aria-sort]="getAriaSort(column)"
+            >
+              @if (column.sortable !== false) {
+                <button
+                  type="button"
+                  class="sort-button"
+                  [class.is-sorted]="getSortDirectionForColumn(column) !== null"
+                  (click)="onSortHeaderClick(column)"
+                >
+                  <span class="header-label">{{ column.header }}</span>
+                  <span class="sort-indicator" aria-hidden="true">
+                    @if (getSortDirectionForColumn(column) === 'asc') {
+                      ▲
+                    } @else if (getSortDirectionForColumn(column) === 'desc') {
+                      ▼
+                    } @else {
+                      ⇅
+                    }
+                  </span>
+                </button>
+              } @else {
+                <span class="header-static">{{ column.header }}</span>
+              }
+            </th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @if (processedRows().length > 0) {
+          @for (row of processedRows(); track row) {
+            <tr
+              tabindex="0"
+              class="grid-row"
+              [class.is-selected]="isRowSelected(row)"
+              [attr.aria-selected]="isRowSelected(row)"
+              (click)="onRowClick(row)"
+              (keydown)="onRowKeyDown($event, row)"
+            >
+              @for (column of columns(); track column.key) {
+                <td
+                  [class.align-center]="column.align === 'center'"
+                  [class.align-right]="column.align === 'right'"
+                >
+                  @if (column.badge) {
+                    <span class="cell-badge" [class]="getBadgeVariant(column, row)">
+                      {{ formatCell(column, row) }}
+                    </span>
+                  } @else {
+                    <span class="cell-text">{{ formatCell(column, row) }}</span>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        } @else {
+          <tr>
+            <td [attr.colspan]="columns().length || 1" class="empty-cell">
+              <div class="empty-state" role="status">
+                <div class="empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"
+                    />
+                  </svg>
+                </div>
+                @if (data().length > 0 && hasActiveFilter()) {
+                  <p class="empty-title">No matching records for "{{ filterTerm() }}"</p>
+                  <button type="button" class="clear-filter-btn" (click)="clearFilter()">
+                    Clear filter
+                  </button>
+                } @else {
+                  <p class="empty-title">{{ emptyMessage() }}</p>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="grid-footer">
+    <span>
+      Showing <strong>{{ processedRows().length }}</strong> of <strong>{{ data().length }}</strong>
+      {{ data().length === 1 ? 'record' : 'records' }}
+    </span>
+    @if (sortState(); as activeSort) {
+      <span>
+        Sorted by <code>{{ activeSort.columnKey }}</code> ({{ activeSort.direction.toUpperCase() }})
+      </span>
+    }
+  </footer>
+</div>

@@ -1,0 +1,116 @@
+<div class="workspace-shell">
+  <header class="workspace-header">
+    <div>
+      <p class="eyebrow">Document Capture Platform</p>
+      <h1>Reusable Data Grid Workspace</h1>
+      <p class="subtitle">
+        Single <code>&lt;app-data-grid&gt;</code> component with
+        <code>ChangeDetectionStrategy.OnPush</code> and signal-backed state management.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="action-btn"
+        [class.is-active]="simulateEmpty()"
+        (click)="toggleEmptySimulation()"
+      >
+        {{ simulateEmpty() ? 'Restore Sample Data' : 'Simulate Empty State' }}
+      </button>
+      <button type="button" class="action-btn secondary" (click)="resetGridState()">
+        Reset Grid State
+      </button>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="Dataset navigation and filtering">
+    <nav class="screen-tabs" aria-label="Capture screens">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.is-active]="activeScreen() === 'documents'"
+        (click)="selectScreen('documents')"
+      >
+        Documents
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.is-active]="activeScreen() === 'batches'"
+        (click)="selectScreen('batches')"
+      >
+        Batches
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.is-active]="activeScreen() === 'users'"
+        (click)="selectScreen('users')"
+      >
+        Users
+      </button>
+    </nav>
+
+    <div class="filter-box">
+      <label class="sr-only" for="grid-filter-input">Filter current dataset</label>
+      <input
+        id="grid-filter-input"
+        type="search"
+        placeholder="Filter rows across columns..."
+        [value]="filterTerm()"
+        (input)="onFilterInput($event)"
+      />
+    </div>
+  </section>
+
+  <section class="state-inspector" aria-label="State service live snapshot">
+    <div class="state-card">
+      <span class="state-label">Selected Row (Output + Service)</span>
+      <strong class="state-value">{{ lastSelectedSummary() }}</strong>
+    </div>
+    <div class="state-card">
+      <span class="state-label">Current Filter</span>
+      <strong class="state-value">{{ filterTerm() || 'None' }}</strong>
+    </div>
+    <div class="state-card">
+      <span class="state-label">Current Sort Order</span>
+      <strong class="state-value">
+        @if (sortState(); as sort) {
+          {{ sort.columnKey }} ({{ sort.direction.toUpperCase() }})
+        } @else {
+          Default Order
+        }
+      </strong>
+    </div>
+  </section>
+
+  <main>
+    @switch (activeScreen()) {
+      @case ('documents') {
+        <app-data-grid
+          [columns]="documentColumns"
+          [data]="documents()"
+          emptyMessage="No captured documents exist in this queue."
+          (rowSelected)="onRowSelected($event)"
+        />
+      }
+      @case ('batches') {
+        <app-data-grid
+          [columns]="batchColumns"
+          [data]="batches()"
+          emptyMessage="No capture batches found."
+          (rowSelected)="onRowSelected($event)"
+        />
+      }
+      @case ('users') {
+        <app-data-grid
+          [columns]="userColumns"
+          [data]="users()"
+          emptyMessage="No users configured for document capture."
+          (rowSelected)="onRowSelected($event)"
+        />
+      }
+    }
+  </main>
+</div>
